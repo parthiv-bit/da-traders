@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, CheckCircle2, ShieldCheck, Paintbrush, Users, Award, BookOpen } from 'lucide-react';
+import { CheckCircle2, ShieldCheck, Paintbrush, Users, Award, BookOpen } from 'lucide-react';
 
 export default function AboutUsSection() {
   const pillars = [
@@ -71,22 +71,14 @@ export default function AboutUsSection() {
                 dependable equipment, and skilled painters.
               </p>
 
-              {/* Stats Row — upgraded */}
+              {/* Stats Row */}
               <div className="pt-3 flex items-center gap-6">
                 <div className="text-center">
-                  <span className="block w-2 h-2 rounded-full bg-paint-terracotta mx-auto mb-1" />
-                  <span className="font-display font-extrabold text-5xl text-paint-charcoal block leading-none">5</span>
-                  <span className="text-xs text-paint-muted font-medium">Core Services</span>
-                </div>
-                <div className="w-px h-14 bg-paint-border" />
-                <div className="text-center">
-                  <span className="block w-2 h-2 rounded-full bg-paint-terracotta mx-auto mb-1" />
                   <span className="font-display font-extrabold text-5xl text-paint-terracotta block leading-none">100%</span>
                   <span className="text-xs text-paint-muted font-medium">Dedicated Support</span>
                 </div>
                 <div className="w-px h-14 bg-paint-border" />
                 <div className="text-center">
-                  <span className="block w-2 h-2 rounded-full bg-paint-terracotta mx-auto mb-1" />
                   <span className="font-display font-extrabold text-5xl text-paint-charcoal block leading-none">6 Days</span>
                   <span className="text-xs text-paint-muted font-medium">Mon – Sat Open</span>
                 </div>
@@ -95,8 +87,7 @@ export default function AboutUsSection() {
 
           {/* Right: Atelier Studio Comparison Card */}
           <div className="lg:col-span-6 bg-gradient-to-br from-[#FBF8F5] via-white to-[#FDF5EF] rounded-4xl p-6 sm:p-10 border-l-4 border-paint-terracotta border border-paint-border shadow-soft space-y-6">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-paint-terracotta" />
+            <div>
               <span className="font-mono text-xs font-bold uppercase tracking-wider text-paint-charcoal">
                 The DA Traders Difference
               </span>
@@ -154,12 +145,8 @@ export default function AboutUsSection() {
                 transition={{ duration: 0.5, delay: pillarDelays[i] }}
                 className="p-6 rounded-3xl bg-white border border-paint-border hover:border-paint-terracotta/40 transition-all hover:shadow-card hover:-translate-y-1 shadow-soft space-y-3"
               >
-                {/* Small colored dot badge above icon */}
-                <div className="flex flex-col items-start gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-paint-terracotta block" />
-                  <div className="w-10 h-10 rounded-2xl bg-white border border-paint-border flex items-center justify-center text-paint-terracotta shadow-2xs">
-                    <Icon className="w-5 h-5" />
-                  </div>
+                <div className="w-10 h-10 rounded-2xl bg-white border border-paint-border flex items-center justify-center text-paint-terracotta shadow-2xs">
+                  <Icon className="w-5 h-5" />
                 </div>
                 <h4 className="font-display font-bold text-base text-paint-charcoal">
                   {pillar.title}
