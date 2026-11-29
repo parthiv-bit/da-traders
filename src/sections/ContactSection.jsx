@@ -264,7 +264,7 @@ export default function ContactSection({ onShowToast, preselectedService }) {
                 <div className="w-full h-72 sm:h-80 relative bg-stone-200">
                   <iframe
                     title="DA Traders Google Map Location"
-                    src="https://maps.google.com/maps?cid=6050436152244231484&z=17&output=embed"
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d986.5!2d77.1588683!3d8.4705695!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b05b2f28bc6c995%3A0x53f7779fb6b2dd3c!2sD.A%20TRADERS!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
                     className="w-full h-full border-0"
                     allowFullScreen=""
                     loading="lazy"
