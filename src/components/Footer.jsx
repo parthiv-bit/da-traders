@@ -327,7 +327,7 @@ export default function Footer({ onShowToast, onNavigateToAdmin }) {
               </p>
               <div className="pt-1">
                 <a
-                  href="https://share.google/JdaeUc0MMDbNtK5hT"
+                  href="https://maps.app.goo.gl/1AdDGHf688oLM3cHA"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-paint-sunshine hover:underline font-semibold inline-flex items-center gap-1 transition-colors duration-200"

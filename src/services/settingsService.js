@@ -19,7 +19,7 @@ export const DEFAULT_BUSINESS_SETTINGS = {
   email: 'donaemmanual347@gmail.com',
   workingHoursWeekday: 'Mon – Sat: 7:30 AM – 9:00 PM',
   workingHoursSunday: 'Sunday: On Request / Appointment',
-  googleMapsShareUrl: 'https://share.google/JdaeUc0MMDbNtK5hT',
+  googleMapsShareUrl: 'https://maps.app.goo.gl/1AdDGHf688oLM3cHA',
   announcement: '',
 };
 

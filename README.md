@@ -203,4 +203,4 @@ npm run preview
 - **Secondary Line:** +91 91884 52571
 - **Email:** donaemmanual347@gmail.com
 - **Operating Hours:** Monday – Saturday: 7:30 AM – 9:00 PM (Sunday by appointment)
-- **Google Maps:** [https://share.google/JdaeUc0MMDbNtK5hT](https://share.google/JdaeUc0MMDbNtK5hT)
+- **Google Maps:** [https://maps.app.goo.gl/1AdDGHf688oLM3cHA](https://maps.app.goo.gl/1AdDGHf688oLM3cHA)

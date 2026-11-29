@@ -54,7 +54,7 @@ export const STORE_LOCATIONS = [
     whatsapp: '+919497622571',
     secondaryPhone: '+91 9188452571',
     email: 'donaemmanual347@gmail.com',
-    mapUrl: 'https://share.google/JdaeUc0MMDbNtK5hT',
+    mapUrl: 'https://maps.app.goo.gl/1AdDGHf688oLM3cHA',
     hours: 'Mon – Sat: 7:30 AM – 9:00 PM | Sun: On Request',
     services: [
       'Experienced Painters',

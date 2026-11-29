@@ -264,7 +264,7 @@ export default function ContactSection({ onShowToast, preselectedService }) {
                 <div className="w-full h-72 sm:h-80 relative bg-stone-200">
                   <iframe
                     title="DA Traders Google Map Location"
-                    src="https://maps.google.com/maps?q=D.A+TRADERS+Emmanual+Cottage+Myloor+Mannamkonum&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                    src="https://maps.google.com/maps?cid=6050436152244231484&z=17&output=embed"
                     className="w-full h-full border-0"
                     allowFullScreen=""
                     loading="lazy"
@@ -281,7 +281,7 @@ export default function ContactSection({ onShowToast, preselectedService }) {
                   </div>
 
                   <a
-                    href="https://share.google/JdaeUc0MMDbNtK5hT"
+                    href="https://maps.app.goo.gl/1AdDGHf688oLM3cHA"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="px-4 py-2 rounded-xl bg-paint-terracotta hover:bg-[#5E0E00] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors shadow-2xs shrink-0"
