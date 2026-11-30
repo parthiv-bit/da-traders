@@ -1,18 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, Clock, Star, Sparkles, Paintbrush, ArrowRight, ShieldCheck, Heart, MessageSquare, ChevronDown, Check } from 'lucide-react';
+import { MapPin, Clock, Star, Sparkles, Paintbrush, ArrowRight, ShieldCheck, Heart, MessageSquare, ChevronDown } from 'lucide-react';
 import DynamicLogoMark from '../components/DynamicLogoMark';
-
-const SIGNATURE_SHADES = [
-  { name: 'Venetian Crimson', hex: '#821400', code: 'DT-01' },
-  { name: 'Heritage Terracotta', hex: '#BD3218', code: 'DT-02' },
-  { name: 'Spiceland Ochre', hex: '#E05A3E', code: 'DT-03' },
-  { name: 'Kerala Sage', hex: '#457B63', code: 'DT-04' },
-  { name: 'Monsoon Forest', hex: '#264653', code: 'DT-05' },
-];
+import ColorPickerCard from '../components/ColorPickerCard';
 
 export default function HeroSection({ onOpenReviewModal }) {
-  const [activeShade, setActiveShade] = useState(SIGNATURE_SHADES[0]);
 
   const scrollTo = (id) => {
     const el = document.getElementById(id);
@@ -263,42 +255,8 @@ export default function HeroSection({ onOpenReviewModal }) {
                 </span>
               </div>
 
-              {/* Interactive Artisan Tint Rail (Real Paint Studio Visual Feature) */}
-              <div className="p-4 rounded-3xl bg-gradient-to-br from-paint-surfaceAlt to-white border border-paint-border space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-paint-charcoal uppercase tracking-wider flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full" style={{ backgroundColor: activeShade.hex }} />
-                    <span>Signature Mineral Palette</span>
-                  </span>
-                  <span className="text-[10px] font-mono font-bold text-paint-muted bg-white px-2 py-0.5 rounded-md border border-paint-border">
-                    {activeShade.code} · {activeShade.hex}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-5 gap-2">
-                  {SIGNATURE_SHADES.map((shade) => {
-                    const isSelected = activeShade.hex === shade.hex;
-                    return (
-                      <button
-                        key={shade.code}
-                        type="button"
-                        onClick={() => setActiveShade(shade)}
-                        className={`group relative h-12 rounded-2xl transition-all duration-300 flex items-center justify-center ${isSelected ? 'scale-105 shadow-md ring-2 ring-paint-charcoal ring-offset-2' : 'hover:scale-105 opacity-90 hover:opacity-100'
-                          }`}
-                        style={{ backgroundColor: shade.hex }}
-                        title={`${shade.name} (${shade.hex})`}
-                      >
-                        {isSelected && <Check className="w-4 h-4 text-white drop-shadow" />}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="flex items-center justify-between text-[11px] pt-1">
-                  <span className="font-bold text-paint-charcoal">{activeShade.name}</span>
-                  <span className="text-paint-muted">Custom formulated in workshop</span>
-                </div>
-              </div>
+              {/* Interactive Color Explorer */}
+              <ColorPickerCard />
 
               {/* Atelier Highlights / Experience — staggered entrance */}
               <div className="space-y-3.5 text-xs">
