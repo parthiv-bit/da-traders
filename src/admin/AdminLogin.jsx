@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lock, Mail, AlertCircle, Loader2, ArrowLeft, ShieldCheck, ExternalLink, CheckCircle2 } from 'lucide-react';
+import { Lock, Mail, AlertCircle, Loader2, ArrowLeft, ShieldCheck, ExternalLink, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { isFirebaseConfigured, firebaseConfig } from '../firebase/firebase';
 
@@ -7,6 +7,7 @@ export default function AdminLogin({ onExit, onLoginSuccess }) {
   const { login, requestPasswordReset, loading: authLoading } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [error, setError] = useState(null);
@@ -167,13 +168,22 @@ export default function AdminLogin({ onExit, onLoginSuccess }) {
             <div className="relative">
               <Lock className="w-4 h-4 text-paint-muted absolute left-3.5 top-3.5" />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full pl-10 pr-4 py-3 rounded-2xl bg-paint-surfaceAlt text-xs sm:text-sm text-paint-charcoal border border-paint-border focus:outline-none focus:border-paint-terracotta"
+                className="w-full pl-10 pr-11 py-3 rounded-2xl bg-paint-surfaceAlt text-xs sm:text-sm text-paint-charcoal border border-paint-border focus:outline-none focus:border-paint-terracotta"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-lg text-paint-muted hover:text-paint-charcoal focus:outline-none transition-colors"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                title={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
           </div>
 
