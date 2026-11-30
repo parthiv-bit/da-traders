@@ -96,13 +96,15 @@ export default function GallerySection() {
     });
   }, []);
 
-  // Mouse drag-to-scroll handlers
+  // Mouse drag-to-scroll handlers (uses clientX and disables smooth/snap mid-drag)
   const handleMouseDown = (e) => {
     const el = trackRef.current;
     if (!el) return;
+    el.style.scrollBehavior = 'auto';
+    el.style.scrollSnapType = 'none';
     dragState.current = {
       isDown: true,
-      startX: e.pageX - el.offsetLeft,
+      startX: e.clientX,
       scrollLeft: el.scrollLeft,
       dragged: false,
     };
@@ -112,8 +114,7 @@ export default function GallerySection() {
     if (!dragState.current.isDown) return;
     const el = trackRef.current;
     if (!el) return;
-    const x = e.pageX - el.offsetLeft;
-    const delta = x - dragState.current.startX;
+    const delta = e.clientX - dragState.current.startX;
     if (Math.abs(delta) > 6) {
       dragState.current.dragged = true;
     }
@@ -121,7 +122,13 @@ export default function GallerySection() {
   };
 
   const handleMouseUpOrLeave = () => {
+    if (!dragState.current.isDown) return;
     dragState.current.isDown = false;
+    const el = trackRef.current;
+    if (el) {
+      el.style.scrollBehavior = '';
+      el.style.scrollSnapType = '';
+    }
   };
 
   // Lightbox keyboard navigation (live photos only)
