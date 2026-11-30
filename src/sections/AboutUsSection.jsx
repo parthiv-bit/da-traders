@@ -1,8 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle2, ShieldCheck, Paintbrush, Users, Award, BookOpen } from 'lucide-react';
+import { CheckCircle2, ShieldCheck, Paintbrush, Users, Award } from 'lucide-react';
+import { useSiteSettings } from '../hooks/useSiteSettings';
 
 export default function AboutUsSection() {
+  const { settings } = useSiteSettings();
   const pillars = [
     {
       icon: Paintbrush,
@@ -35,12 +37,11 @@ export default function AboutUsSection() {
         {/* Section Heading */}
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
           <h2 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl text-paint-charcoal tracking-tight">
-            What Defines Us
+            {settings.aboutHeading}
           </h2>
 
           <p className="text-base sm:text-lg text-paint-muted leading-relaxed">
-            We started with a straightforward vision: to bring human warmth, comprehensive services,
-            and true architectural craftsmanship back to the paint and wall design industry.
+            {settings.aboutSubtitle}
           </p>
         </div>
 
@@ -50,7 +51,7 @@ export default function AboutUsSection() {
           {/* Left: Story Text */}
           <div className="lg:col-span-6 space-y-5 text-sm sm:text-base text-paint-muted leading-relaxed">
             <h3 className="font-display font-bold text-2xl text-paint-charcoal">
-              More than a shop — a community workshop for color lovers.
+              {settings.aboutStoryTitle}
             </h3>
 
               <p>
@@ -126,7 +127,7 @@ export default function AboutUsSection() {
             </div>
 
             <div className="pt-2 text-xs text-paint-muted italic">
-              "Our commitment is to make every painting project easier, more creative, and more reliable."
+              "{settings.aboutQuote}"
             </div>
           </div>
 

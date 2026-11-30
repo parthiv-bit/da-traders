@@ -17,8 +17,15 @@ import {
 } from 'lucide-react';
 import { subscribeNewsletter, validateSubscriber } from '../services/newsletterService';
 import DynamicLogoMark from './DynamicLogoMark';
+import { useSiteSettings } from '../hooks/useSiteSettings';
+import { cleanPhoneDigits } from '../services/settingsService';
 
 export default function Footer({ onShowToast, onNavigateToAdmin }) {
+  const { settings } = useSiteSettings();
+  const waDigits = cleanPhoneDigits(settings.whatsappNumber) || cleanPhoneDigits(settings.primaryPhone);
+  const primaryTel = (settings.primaryPhone || '').replace(/[^+\d]/g, '');
+  const secondaryTel = (settings.secondaryPhone || '').replace(/[^+\d]/g, '');
+  const currentYear = new Date().getFullYear();
   const [email, setEmail] = useState('');
   const [consentGiven, setConsentGiven] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -175,39 +182,39 @@ export default function Footer({ onShowToast, onNavigateToAdmin }) {
               </div>
               <div className="flex flex-col">
                 <span className="font-display font-extrabold text-2xl tracking-tight text-white">
-                  DA Traders
+                  {settings.shopName}
                 </span>
                 <span className="text-[11px] text-stone-400 font-medium">
-                  Bringing life to every space
+                  {settings.tagline}
                 </span>
               </div>
             </div>
             <p className="text-xs text-stone-400 leading-relaxed max-w-sm">
-              Your one-stop destination for quality paints, experienced painters, compressor equipment rental, creative wall murals, and 3D wall art.
+              {settings.footerDescription}
             </p>
             
             {/* Direct Contact Action Badges */}
             <div className="flex items-center gap-3 pt-2">
               <a
-                href="https://wa.me/919497622571"
+                href={`https://wa.me/${waDigits}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-9 h-9 rounded-full bg-stone-800/80 hover:bg-emerald-800/60 hover:text-emerald-300 flex items-center justify-center text-emerald-400 transition-all duration-200 hover:scale-110 hover:shadow-lg"
-                aria-label="WhatsApp DA Traders"
+                aria-label={`WhatsApp ${settings.shopName}`}
               >
                 <MessageSquare className="w-4 h-4" />
               </a>
               <a
-                href="mailto:donaemmanual347@gmail.com"
+                href={`mailto:${settings.email}`}
                 className="w-9 h-9 rounded-full bg-stone-800/80 hover:bg-paint-terracotta/20 hover:text-paint-terracotta flex items-center justify-center text-stone-300 transition-all duration-200 hover:scale-110 hover:shadow-lg"
-                aria-label="Email DA Traders"
+                aria-label={`Email ${settings.shopName}`}
               >
                 <Mail className="w-4 h-4" />
               </a>
               <a
-                href="tel:+919497622571"
+                href={`tel:${primaryTel}`}
                 className="w-9 h-9 rounded-full bg-stone-800/80 hover:bg-paint-terracotta/20 hover:text-paint-terracotta flex items-center justify-center text-stone-300 transition-all duration-200 hover:scale-110 hover:shadow-lg"
-                aria-label="Call DA Traders"
+                aria-label={`Call ${settings.shopName}`}
               >
                 <Phone className="w-4 h-4" />
               </a>
@@ -311,29 +318,33 @@ export default function Footer({ onShowToast, onNavigateToAdmin }) {
             transition={{ duration: 0.5, delay: 0.4 }}
             className="space-y-3"
           >
-            <h4 className="font-display font-bold text-sm text-stone-200">Contact DA Traders</h4>
+            <h4 className="font-display font-bold text-sm text-stone-200">Contact {settings.shopName}</h4>
             <div className="space-y-2.5 text-xs text-stone-400">
               <p className="flex items-start gap-2">
                 <MapPin className="w-3.5 h-3.5 text-paint-terracotta shrink-0 mt-0.5" />
-                <span>Emmanual Cottage, Myloor, Mannamkonum P.O.</span>
+                <span>{settings.address}</span>
               </p>
-              <p className="flex items-center gap-2">
+              <p className="flex items-center gap-2 flex-wrap">
                 <Phone className="w-3.5 h-3.5 text-paint-terracotta shrink-0" />
-                <a href="tel:+919497622571" className="hover:text-paint-terracotta transition-colors duration-200">
-                  +91 94976 22571
+                <a href={`tel:${primaryTel}`} className="hover:text-paint-terracotta transition-colors duration-200">
+                  {settings.primaryPhone}
                 </a>
-                <span>/</span>
-                <a href="tel:+919188452571" className="hover:text-paint-terracotta transition-colors duration-200">
-                  +91 91884 52571
-                </a>
+                {settings.secondaryPhone?.trim() && (
+                  <>
+                    <span>/</span>
+                    <a href={`tel:${secondaryTel}`} className="hover:text-paint-terracotta transition-colors duration-200">
+                      {settings.secondaryPhone}
+                    </a>
+                  </>
+                )}
               </p>
               <p className="flex items-center gap-2">
                 <Clock className="w-3.5 h-3.5 text-stone-300 shrink-0" />
-                <span>Mon – Sat: 7:30 AM – 9:00 PM</span>
+                <span>{settings.workingHoursWeekday}</span>
               </p>
               <div className="pt-1">
                 <a
-                  href="https://maps.app.goo.gl/1AdDGHf688oLM3cHA"
+                  href={settings.googleMapsShareUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-paint-sunshine hover:underline font-semibold inline-flex items-center gap-1 transition-colors duration-200"
@@ -364,7 +375,7 @@ export default function Footer({ onShowToast, onNavigateToAdmin }) {
           </div>
 
           <div className="flex items-center gap-4">
-            <p>© {new Date().getFullYear()} DA Traders. All rights reserved.</p>
+            <p>© {currentYear} {settings.shopName}. All rights reserved.</p>
             <button
               onClick={() => onNavigateToAdmin?.()}
               className="text-stone-500 hover:text-stone-300 transition-colors inline-flex items-center gap-1 text-[11px]"

@@ -14,13 +14,16 @@ import FloatingAction from './components/FloatingAction';
 import ErrorBoundary from './components/ErrorBoundary';
 import SplashScreen from './components/SplashScreen';
 import { useAuth } from './hooks/useAuth';
+import { SiteSettingsProvider } from './context/SiteSettingsContext';
+import { useSiteSettings } from './hooks/useSiteSettings';
 
 // Code-split admin portal so public visitors don't load admin bundle
 const AdminDashboard = lazy(() => import('./admin/AdminDashboard'));
 const AdminLogin = lazy(() => import('./admin/AdminLogin'));
 
-export default function App() {
-  const { isAuthenticated, loading: authLoading } = useAuth();
+function AppContent() {
+  const { isAuthenticated } = useAuth();
+  const { settings, refreshSettings } = useSiteSettings();
   const [isAdminRoute, setIsAdminRoute] = useState(() => {
     return (
       window.location.pathname === '/admin' ||
@@ -78,6 +81,7 @@ export default function App() {
   };
 
   const navigateToSite = () => {
+    refreshSettings();
     setIsAdminRoute(false);
     window.history.pushState(null, '', '/');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -137,6 +141,12 @@ export default function App() {
       </AnimatePresence>
 
       <div className="min-h-screen bg-paint-surface text-paint-charcoal font-sans selection:bg-paint-terracotta selection:text-white">
+        {settings.announcement?.trim() && (
+          <div className="bg-paint-terracotta text-white text-xs font-semibold text-center py-2 px-4 relative z-50">
+            {settings.announcement}
+          </div>
+        )}
+
         {/* 1. Header Navigation */}
         <Navbar onOpenReviewModal={handleOpenReviewModal} />
 
@@ -181,5 +191,13 @@ export default function App() {
         <Toast toast={toast} onClose={() => setToast(null)} />
       </div>
     </ErrorBoundary>
+  );
+}
+
+export default function App() {
+  return (
+    <SiteSettingsProvider>
+      <AppContent />
+    </SiteSettingsProvider>
   );
 }

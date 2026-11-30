@@ -30,15 +30,16 @@ service cloud.firestore {
       // Public can only read approved reviews; Admins can read all
       allow read: if resource.data.status == 'approved' || isAuthenticated();
 
-      // Visitors can create reviews, but they MUST be status 'pending'
-      allow create: if request.resource.data.name is string
-                    && request.resource.data.name.size() >= 2
-                    && request.resource.data.rating is number
-                    && request.resource.data.rating >= 1
-                    && request.resource.data.rating <= 5
-                    && request.resource.data.comment is string
-                    && request.resource.data.comment.size() >= 10
-                    && request.resource.data.status == 'pending';
+      // Visitors create pending reviews; authenticated admins can also publish reviews directly
+      allow create: if isAuthenticated()
+                    || (request.resource.data.name is string
+                        && request.resource.data.name.size() >= 2
+                        && request.resource.data.rating is number
+                        && request.resource.data.rating >= 1
+                        && request.resource.data.rating <= 5
+                        && request.resource.data.comment is string
+                        && request.resource.data.comment.size() >= 10
+                        && request.resource.data.status == 'pending');
 
       // Only authenticated admins can approve, update or delete reviews
       allow update, delete: if isAuthenticated();

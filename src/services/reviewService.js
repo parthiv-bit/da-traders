@@ -9,7 +9,6 @@ import {
   deleteDoc,
   query,
   where,
-  orderBy,
   serverTimestamp,
 } from '../firebase/firestore';
 
@@ -151,15 +150,14 @@ export async function submitReview(data) {
 }
 
 /**
- * Public: Get approved reviews ONLY
+ * Public: Get approved reviews ONLY (sorted in JS to avoid requiring composite index)
  */
 export async function getApprovedReviews() {
   if (isFirebaseConfigured && db) {
     try {
       const q = query(
         collection(db, COLLECTION_NAME),
-        where('status', '==', 'approved'),
-        orderBy('createdAt', 'desc')
+        where('status', '==', 'approved')
       );
       const snapshot = await getDocs(q);
       const results = snapshot.docs.map((d) => {
@@ -170,6 +168,7 @@ export async function getApprovedReviews() {
           createdAt: item.createdAt?.toDate ? item.createdAt.toDate().toISOString() : item.createdAt || new Date().toISOString(),
         };
       });
+      results.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
       if (results.length > 0) return results;
     } catch (err) {
       console.warn('[ReviewService] Firestore read fallback:', err);
@@ -182,14 +181,54 @@ export async function getApprovedReviews() {
 }
 
 /**
+ * Admin: Add a review directly as approved
+ */
+export async function addAdminReview(data) {
+  const validation = validateReview(data);
+  if (!validation.isValid) {
+    const err = new Error('Validation failed');
+    err.validationErrors = validation.errors;
+    throw err;
+  }
+
+  const newReview = {
+    name: data.name.trim(),
+    role: data.role ? data.role.trim() : 'Customer',
+    location: data.location ? data.location.trim() : 'Mannamkonum',
+    rating: Number(data.rating),
+    title: data.title ? data.title.trim() : 'Review for DA Traders',
+    comment: data.comment.trim(),
+    serviceType: data.serviceType ? data.serviceType.trim() : 'General Service',
+    status: data.status || 'approved',
+    verified: true,
+  };
+
+  if (isFirebaseConfigured && db) {
+    const docRef = await addDoc(collection(db, COLLECTION_NAME), {
+      ...newReview,
+      createdAt: serverTimestamp(),
+    });
+    return { id: docRef.id, ...newReview, createdAt: new Date().toISOString() };
+  }
+
+  const mockReview = {
+    id: `rev-${Date.now()}`,
+    ...newReview,
+    createdAt: new Date().toISOString(),
+  };
+  const current = getLocalReviews();
+  saveLocalReviews([mockReview, ...current]);
+  return mockReview;
+}
+
+/**
  * Admin: Get all reviews (pending, approved, rejected)
  */
 export async function getAllReviewsForAdmin() {
   if (isFirebaseConfigured && db) {
     try {
-      const q = query(collection(db, COLLECTION_NAME), orderBy('createdAt', 'desc'));
-      const snapshot = await getDocs(q);
-      return snapshot.docs.map((d) => {
+      const snapshot = await getDocs(collection(db, COLLECTION_NAME));
+      const items = snapshot.docs.map((d) => {
         const item = d.data();
         return {
           id: d.id,
@@ -197,6 +236,8 @@ export async function getAllReviewsForAdmin() {
           createdAt: item.createdAt?.toDate ? item.createdAt.toDate().toISOString() : item.createdAt || new Date().toISOString(),
         };
       });
+      items.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      return items;
     } catch (err) {
       console.warn('[ReviewService] Firestore admin read fallback:', err);
     }

@@ -1,10 +1,12 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, Clock, Star, Sparkles, Paintbrush, ArrowRight, ShieldCheck, Heart, MessageSquare, ChevronDown } from 'lucide-react';
+import { MapPin, Clock, Star, Sparkles, Paintbrush, ArrowRight, ShieldCheck, ChevronDown } from 'lucide-react';
 import DynamicLogoMark from '../components/DynamicLogoMark';
 import ColorPickerCard from '../components/ColorPickerCard';
+import { useSiteSettings } from '../hooks/useSiteSettings';
 
-export default function HeroSection({ onOpenReviewModal }) {
+export default function HeroSection() {
+  const { settings } = useSiteSettings();
 
   const scrollTo = (id) => {
     const el = document.getElementById(id);
@@ -129,7 +131,7 @@ export default function HeroSection({ onOpenReviewModal }) {
             >
               <span className="w-2.5 h-2.5 rounded-full bg-paint-terracotta animate-pulse" />
               <span className="text-xs font-bold text-paint-charcoal uppercase tracking-wider">
-                Independent Paint Atelier &amp; Tinting Studio
+                {settings.heroBadge}
               </span>
             </motion.div>
 
@@ -140,9 +142,9 @@ export default function HeroSection({ onOpenReviewModal }) {
               transition={{ duration: 0.9, delay: 0.1, type: 'spring', stiffness: 70, damping: 18 }}
               className="font-display font-extrabold text-4xl sm:text-6xl xl:text-8xl text-paint-charcoal tracking-tight leading-[1.06]"
             >
-              Where Service Meets{' '}
+              {settings.heroHeadlineLine1}{' '}
               <span className="text-paint-terracotta">
-                Perfection.
+                {settings.heroHeadlineAccent}
               </span>
             </motion.h1>
 
@@ -153,9 +155,7 @@ export default function HeroSection({ onOpenReviewModal }) {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="text-base sm:text-lg text-paint-muted max-w-xl font-normal leading-relaxed"
             >
-              Welcome to <strong>DA Traders</strong>. From quality paints and
-              expert painters to creative wall art and professional equipment rentals, we bring
-              everything you need to transform your space under one roof.
+              {settings.heroDescription}
             </motion.p>
 
             {/* Quick Action Buttons */}
@@ -241,17 +241,17 @@ export default function HeroSection({ onOpenReviewModal }) {
               {/* Studio Header Card */}
               <div className="flex items-center justify-between pb-4 border-b border-paint-border">
                 <div className="flex items-center gap-3">
-                  <DynamicLogoMark className="w-9" alt="DA Traders" />
+                  <DynamicLogoMark className="w-9" alt={settings.shopName} />
                   <div>
                     <h3 className="font-display font-extrabold text-base text-paint-charcoal">
-                      DA Traders
+                      {settings.shopName}
                     </h3>
                     <p className="text-xs text-paint-muted">Paints, Services &amp; Rentals</p>
                   </div>
                 </div>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                  Open Mon–Sat
+                  {settings.statusBadge}
                 </span>
               </div>
 
@@ -272,10 +272,10 @@ export default function HeroSection({ onOpenReviewModal }) {
                   </div>
                   <div>
                     <span className="font-bold text-paint-charcoal block text-sm">
-                      Emmanual Cottage
+                      {settings.shortLocationLine1}
                     </span>
                     <span className="text-paint-muted">
-                      Myloor, Mannamkonum P.O.
+                      {settings.shortLocationLine2}
                     </span>
                   </div>
                 </motion.div>
@@ -294,7 +294,7 @@ export default function HeroSection({ onOpenReviewModal }) {
                       Workshop Hours
                     </span>
                     <span className="text-paint-muted block">
-                      Mon – Sat: 7:30 AM – 9:00 PM
+                      {settings.workingHoursWeekday}
                     </span>
                   </div>
                 </motion.div>
@@ -313,7 +313,7 @@ export default function HeroSection({ onOpenReviewModal }) {
                       In-Store Experience
                     </span>
                     <span className="text-paint-muted">
-                      Walk-in color matching, free take-home swatches, and direct booking for skilled painters.
+                      {settings.inStoreExperience}
                     </span>
                   </div>
                 </motion.div>

@@ -54,7 +54,7 @@ export default function AdminLogin({ onExit, onLoginSuccess }) {
               Staff Portal
             </h2>
             <p className="text-xs text-paint-muted mt-1">
-              Sign in to manage DA Traders inquiries, reviews, and business settings.
+              Sign in to manage gallery photos, reviews, contacts, Google Maps, services, and website content.
             </p>
           </div>
         </div>

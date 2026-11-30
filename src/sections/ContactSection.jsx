@@ -16,8 +16,32 @@ import {
   Loader2
 } from 'lucide-react';
 import { submitInquiry, validateInquiry } from '../services/inquiryService';
+import { useSiteSettings } from '../hooks/useSiteSettings';
+import { cleanPhoneDigits, resolveMapEmbedUrl } from '../services/settingsService';
+import { getProductsAndServices, INITIAL_SERVICES } from '../services/productService';
 
 export default function ContactSection({ onShowToast, preselectedService }) {
+  const { settings } = useSiteSettings();
+  const [serviceOptions, setServiceOptions] = useState(INITIAL_SERVICES);
+
+  useEffect(() => {
+    let mounted = true;
+    getProductsAndServices()
+      .then((list) => {
+        if (mounted && Array.isArray(list) && list.length > 0) {
+          setServiceOptions(list.filter((s) => s.active !== false));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const waDigits = cleanPhoneDigits(settings.whatsappNumber) || cleanPhoneDigits(settings.primaryPhone);
+  const primaryTel = (settings.primaryPhone || '').replace(/[^+\d]/g, '');
+  const secondaryTel = (settings.secondaryPhone || '').replace(/[^+\d]/g, '');
+  const mapEmbedUrl = resolveMapEmbedUrl(settings.googleMapsEmbedUrl);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -52,7 +76,7 @@ export default function ContactSection({ onShowToast, preselectedService }) {
   };
 
   const handleCopyAddress = () => {
-    navigator.clipboard.writeText('Emmanual Cottage, Myloor, Mannamkonum P.O.');
+    navigator.clipboard.writeText(settings.address);
     setCopiedAddress(true);
     onShowToast?.('Address copied to clipboard!');
     setTimeout(() => setCopiedAddress(false), 2500);
@@ -104,7 +128,7 @@ export default function ContactSection({ onShowToast, preselectedService }) {
         <div className="text-center max-w-3xl mx-auto mb-14 space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-paint-border text-xs font-bold text-paint-charcoal shadow-2xs">
             <MapPin className="w-3.5 h-3.5 text-paint-terracotta" />
-            <span>Connect &amp; Visit DA Traders</span>
+            <span>Connect &amp; Visit {settings.shopName}</span>
           </div>
 
           <h2 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl text-paint-charcoal tracking-tight">
@@ -126,8 +150,8 @@ export default function ContactSection({ onShowToast, preselectedService }) {
             </div>
             <div className="min-w-0">
               <span className="text-[11px] font-bold text-paint-muted uppercase tracking-wider block">Call Directly</span>
-              <a href="tel:+919497622571" className="text-xs sm:text-sm font-bold text-paint-charcoal hover:text-paint-terracotta transition-colors block truncate">
-                +91 94976 22571
+              <a href={`tel:${primaryTel}`} className="text-xs sm:text-sm font-bold text-paint-charcoal hover:text-paint-terracotta transition-colors block truncate">
+                {settings.primaryPhone}
               </a>
             </div>
           </div>
@@ -140,7 +164,7 @@ export default function ContactSection({ onShowToast, preselectedService }) {
             <div className="min-w-0">
               <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider block">Instant Chat</span>
               <a 
-                href="https://wa.me/919497622571?text=Hello%20DA%20Traders,%20I%20need%20information%20about%20your%20services" 
+                href={`https://wa.me/${waDigits}?text=${encodeURIComponent(`Hello ${settings.shopName}, I need information about your services`)}`} 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 className="text-xs sm:text-sm font-bold text-paint-charcoal hover:text-emerald-700 transition-colors block truncate"
@@ -157,8 +181,8 @@ export default function ContactSection({ onShowToast, preselectedService }) {
             </div>
             <div className="min-w-0">
               <span className="text-[11px] font-bold text-paint-muted uppercase tracking-wider block">Email Us</span>
-              <a href="mailto:donaemmanual347@gmail.com" className="text-xs sm:text-sm font-bold text-paint-charcoal hover:text-paint-terracotta transition-colors block truncate">
-                donaemmanual347@gmail.com
+              <a href={`mailto:${settings.email}`} className="text-xs sm:text-sm font-bold text-paint-charcoal hover:text-paint-terracotta transition-colors block truncate">
+                {settings.email}
               </a>
             </div>
           </div>
@@ -171,7 +195,7 @@ export default function ContactSection({ onShowToast, preselectedService }) {
             <div className="min-w-0">
               <span className="text-[11px] font-bold text-paint-muted uppercase tracking-wider block">Hours</span>
               <span className="text-xs sm:text-sm font-bold text-paint-charcoal block truncate">
-                7:30 AM – 9:00 PM
+                {settings.workingHoursShort}
               </span>
             </div>
           </div>
@@ -191,13 +215,13 @@ export default function ContactSection({ onShowToast, preselectedService }) {
                     Our Location &amp; Workshop
                   </span>
                   <h3 className="font-display font-extrabold text-2xl text-paint-charcoal">
-                    DA Traders
+                    {settings.shopName}
                   </h3>
                 </div>
 
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  Mon – Sat Open
+                  {settings.statusBadge}
                 </span>
               </div>
 
@@ -208,7 +232,7 @@ export default function ContactSection({ onShowToast, preselectedService }) {
                   <div>
                     <span className="text-xs font-bold text-paint-muted uppercase tracking-wider block">Shop Address</span>
                     <p className="text-sm font-bold text-paint-charcoal mt-0.5 leading-snug">
-                      Emmanual Cottage, Myloor, Mannamkonum P.O.
+                      {settings.address}
                     </p>
                   </div>
                 </div>
@@ -237,12 +261,14 @@ export default function ContactSection({ onShowToast, preselectedService }) {
                     Direct Lines
                   </span>
                   <div className="flex flex-col gap-0.5 font-bold text-paint-charcoal">
-                    <a href="tel:+919497622571" className="hover:text-paint-terracotta transition-colors">
-                      +91 94976 22571
+                    <a href={`tel:${primaryTel}`} className="hover:text-paint-terracotta transition-colors">
+                      {settings.primaryPhone}
                     </a>
-                    <a href="tel:+919188452571" className="hover:text-paint-terracotta transition-colors">
-                      +91 91884 52571
-                    </a>
+                    {settings.secondaryPhone?.trim() && (
+                      <a href={`tel:${secondaryTel}`} className="hover:text-paint-terracotta transition-colors">
+                        {settings.secondaryPhone}
+                      </a>
+                    )}
                   </div>
                 </div>
 
@@ -253,8 +279,10 @@ export default function ContactSection({ onShowToast, preselectedService }) {
                     Opening Hours
                   </span>
                   <div className="font-bold text-paint-charcoal">
-                    <span>Mon – Sat: 7:30 AM – 9:00 PM</span>
-                    <span className="text-[11px] text-paint-muted font-normal block">Sunday: On Request</span>
+                    <span>{settings.workingHoursWeekday}</span>
+                    {settings.workingHoursSunday?.trim() && (
+                      <span className="text-[11px] text-paint-muted font-normal block">{settings.workingHoursSunday}</span>
+                    )}
                   </div>
                 </div>
               </div>
@@ -263,8 +291,9 @@ export default function ContactSection({ onShowToast, preselectedService }) {
               <div className="rounded-3xl border border-paint-border overflow-hidden bg-stone-100 shadow-2xs relative flex flex-col">
                 <div className="w-full h-72 sm:h-80 relative bg-stone-200">
                   <iframe
-                    title="DA Traders Google Map Location"
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d986.5!2d77.1588683!3d8.4705695!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b05b2f28bc6c995%3A0x53f7779fb6b2dd3c!2sD.A%20TRADERS!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
+                    key={mapEmbedUrl}
+                    title={`${settings.shopName} Google Map Location`}
+                    src={mapEmbedUrl}
                     className="w-full h-full border-0"
                     allowFullScreen=""
                     loading="lazy"
@@ -276,12 +305,12 @@ export default function ContactSection({ onShowToast, preselectedService }) {
                   <div className="flex items-center gap-2">
                     <MapPin className="w-4 h-4 text-paint-terracotta shrink-0" />
                     <span className="font-bold text-paint-charcoal truncate">
-                      D.A TRADERS · Myloor, Mannamkonum
+                      {settings.mapLabel}
                     </span>
                   </div>
 
                   <a
-                    href="https://maps.app.goo.gl/1AdDGHf688oLM3cHA"
+                    href={settings.googleMapsShareUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="px-4 py-2 rounded-xl bg-paint-terracotta hover:bg-[#5E0E00] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors shadow-2xs shrink-0"
@@ -329,8 +358,8 @@ export default function ContactSection({ onShowToast, preselectedService }) {
                     Send Another Message
                   </button>
                   <a
-                    href={`https://wa.me/919497622571?text=Hello%20DA%20Traders,%20I%20just%20submitted%20an%20inquiry%20regarding%20${encodeURIComponent(
-                      formData.inquiryType
+                    href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
+                      `Hello ${settings.shopName}, I just submitted an inquiry regarding ${formData.inquiryType}`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -457,11 +486,11 @@ export default function ContactSection({ onShowToast, preselectedService }) {
                       onChange={(e) => handleChange('inquiryType', e.target.value)}
                       className="w-full px-4 py-3 rounded-2xl bg-paint-surfaceAlt text-paint-charcoal text-xs sm:text-sm border border-paint-border transition-all duration-200 focus:outline-none focus:border-paint-terracotta focus:ring-2 focus:ring-paint-terracotta/20"
                     >
-                      <option value="Experienced Painters">Experienced Painters (Residential &amp; Commercial)</option>
-                      <option value="Equipment Rental">Equipment Rental (Compressor Machines &amp; Tools)</option>
-                      <option value="Wall Painting Artists">Wall Painting Artists (Murals &amp; Decor)</option>
-                      <option value="3D Wall Art">3D Wall Art (Dimensional Designs)</option>
-                      <option value="Delivery Service">Delivery Service (Paint Products &amp; Accessories)</option>
+                      {serviceOptions.map((srv) => (
+                        <option key={srv.id} value={srv.name}>
+                          {srv.name}
+                        </option>
+                      ))}
                       <option value="General Inquiry">General Inquiry / Shop Visit</option>
                     </select>
                   </div>
@@ -516,13 +545,13 @@ export default function ContactSection({ onShowToast, preselectedService }) {
                   <div className="flex items-center justify-between pt-1 text-[11px] text-paint-muted">
                     <span>Prefer direct chat?</span>
                     <a
-                      href="https://wa.me/919497622571?text=Hello%20DA%20Traders,%20I%20have%20an%20inquiry%20regarding%20your%20services"
+                      href={`https://wa.me/${waDigits}?text=${encodeURIComponent(`Hello ${settings.shopName}, I have an inquiry regarding your services`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-emerald-700 font-bold hover:underline inline-flex items-center gap-1"
                     >
                       <MessageSquare className="w-3 h-3 text-emerald-600" />
-                      <span>Message on WhatsApp (+91 94976 22571)</span>
+                      <span>Message on WhatsApp ({settings.whatsappNumber || settings.primaryPhone})</span>
                     </a>
                   </div>
                 </div>

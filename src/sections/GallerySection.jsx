@@ -13,8 +13,10 @@ import {
   getGalleryPhotos,
   GALLERY_PREVIEW_SLOTS,
 } from '../services/galleryService';
+import { useSiteSettings } from '../hooks/useSiteSettings';
 
 export default function GallerySection() {
+  const { settings } = useSiteSettings();
   const [photos, setPhotos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -182,18 +184,17 @@ export default function GallerySection() {
         <div className="text-center max-w-3xl mx-auto space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-paint-border text-xs font-bold text-paint-charcoal shadow-2xs">
             <Camera className="w-3.5 h-3.5 text-paint-terracotta" />
-            <span>Our Work &amp; Studio Showcase</span>
+            <span>{settings.galleryBadge}</span>
           </div>
 
           <h2 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl text-paint-charcoal tracking-tight">
-            Project &amp; Shop Gallery
+            {settings.galleryHeading}
           </h2>
 
           <div className="w-12 h-1 bg-gradient-to-r from-paint-terracotta to-paint-sunshine rounded-full mx-auto" />
 
           <p className="text-base sm:text-lg text-paint-muted leading-relaxed">
-            Browse photos from our completed interior finishes, 3D wall art, decorative murals, and
-            our Myloor paint workshop. Scroll left or right to explore.
+            {settings.gallerySubtitle}
           </p>
         </div>
 

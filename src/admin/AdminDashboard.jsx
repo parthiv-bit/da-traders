@@ -1,36 +1,43 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Inbox, 
-  Star, 
-  Users, 
-  Package, 
-  Settings, 
-  LogOut, 
-  ArrowLeft, 
-  BarChart3, 
-  ShieldCheck, 
-  Menu, 
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  Inbox,
+  Star,
+  Users,
+  Package,
+  Settings,
+  LogOut,
+  ArrowLeft,
+  BarChart3,
+  ShieldCheck,
+  Menu,
   X,
-  Bell,
-  Clock
+  Clock,
+  Camera,
+  FileEdit,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { useSiteSettings } from '../hooks/useSiteSettings';
 import InquiriesTab from './tabs/InquiriesTab';
 import ReviewsTab from './tabs/ReviewsTab';
 import SubscribersTab from './tabs/SubscribersTab';
 import ServicesTab from './tabs/ServicesTab';
 import SettingsTab from './tabs/SettingsTab';
+import GalleryTab from './tabs/GalleryTab';
+import SiteContentTab from './tabs/SiteContentTab';
 import { getInquiries } from '../services/inquiryService';
 import { getAllReviewsForAdmin } from '../services/reviewService';
 import { getSubscribers } from '../services/newsletterService';
+import { getGalleryPhotos } from '../services/galleryService';
 
 export default function AdminDashboard({ onExit }) {
   const { user, logout } = useAuth();
+  const { settings } = useSiteSettings();
   const [activeTab, setActiveTab] = useState('overview');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   // Overview stats
   const [stats, setStats] = useState({
+    galleryTotal: 0,
     inquiriesTotal: 0,
     inquiriesNew: 0,
     reviewsTotal: 0,
@@ -38,14 +45,16 @@ export default function AdminDashboard({ onExit }) {
     subscribersTotal: 0,
   });
 
-  const loadStats = async () => {
+  const loadStats = useCallback(async () => {
     try {
-      const [inqs, revs, subs] = await Promise.all([
+      const [inqs, revs, subs, gal] = await Promise.all([
         getInquiries(),
         getAllReviewsForAdmin(),
         getSubscribers(),
+        getGalleryPhotos(),
       ]);
       setStats({
+        galleryTotal: gal.length,
         inquiriesTotal: inqs.length,
         inquiriesNew: inqs.filter((i) => i.status === 'new').length,
         reviewsTotal: revs.length,
@@ -55,19 +64,21 @@ export default function AdminDashboard({ onExit }) {
     } catch (e) {
       console.warn('Failed to load stats:', e);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadStats();
-  }, []);
+  }, [loadStats]);
 
   const navItems = [
     { id: 'overview', label: 'Dashboard Overview', icon: BarChart3 },
-    { id: 'inquiries', label: 'Customer Inquiries', icon: Inbox, badge: stats.inquiriesNew },
+    { id: 'gallery', label: 'Gallery Photos', icon: Camera, badge: stats.galleryTotal },
     { id: 'reviews', label: 'Reviews Moderation', icon: Star, badge: stats.reviewsPending },
-    { id: 'subscribers', label: 'Newsletter Subscribers', icon: Users },
+    { id: 'settings', label: 'Contacts & Maps', icon: Settings },
+    { id: 'content', label: 'Website Content', icon: FileEdit },
     { id: 'services', label: 'Services & Offerings', icon: Package },
-    { id: 'settings', label: 'Business Settings', icon: Settings },
+    { id: 'inquiries', label: 'Customer Inquiries', icon: Inbox, badge: stats.inquiriesNew },
+    { id: 'subscribers', label: 'Newsletter Subscribers', icon: Users },
   ];
 
   const handleLogout = async () => {
@@ -88,10 +99,10 @@ export default function AdminDashboard({ onExit }) {
               </div>
               <div>
                 <h1 className="font-display font-extrabold text-base text-paint-charcoal">
-                  DA Traders
+                  {settings.shopName}
                 </h1>
                 <span className="text-[10px] text-paint-muted uppercase tracking-wider block">
-                  Staff Control Panel
+                  Admin Control Panel
                 </span>
               </div>
             </div>
@@ -100,6 +111,7 @@ export default function AdminDashboard({ onExit }) {
             <button
               onClick={() => setMobileNavOpen(!mobileNavOpen)}
               className="md:hidden p-2 rounded-xl text-paint-muted hover:text-paint-charcoal"
+              aria-label="Toggle admin menu"
             >
               {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -176,31 +188,27 @@ export default function AdminDashboard({ onExit }) {
                 Business Overview
               </h2>
               <p className="text-xs text-paint-muted mt-1">
-                Real-time activity and pending tasks for DA Traders.
+                Manage gallery photos, reviews, contacts, Google Map location, services, and all website text for {settings.shopName}.
               </p>
             </div>
 
             {/* Overview Stat Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div
-                onClick={() => setActiveTab('inquiries')}
+                onClick={() => setActiveTab('gallery')}
                 className="p-5 rounded-3xl bg-white border border-paint-border shadow-2xs space-y-3 cursor-pointer hover:border-paint-terracotta/40 transition-all"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-paint-muted">Inquiries</span>
-                  <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                    <Inbox className="w-4 h-4" />
+                  <span className="text-xs font-bold text-paint-muted">Gallery Photos</span>
+                  <div className="w-9 h-9 rounded-xl bg-rose-50 text-paint-terracotta flex items-center justify-center">
+                    <Camera className="w-4 h-4" />
                   </div>
                 </div>
                 <div className="flex items-baseline justify-between">
                   <span className="font-display font-black text-3xl text-paint-charcoal">
-                    {stats.inquiriesTotal}
+                    {stats.galleryTotal}
                   </span>
-                  {stats.inquiriesNew > 0 && (
-                    <span className="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">
-                      {stats.inquiriesNew} New
-                    </span>
-                  )}
+                  <span className="text-xs text-paint-terracotta font-semibold">Manage →</span>
                 </div>
               </div>
 
@@ -227,20 +235,24 @@ export default function AdminDashboard({ onExit }) {
               </div>
 
               <div
-                onClick={() => setActiveTab('subscribers')}
+                onClick={() => setActiveTab('inquiries')}
                 className="p-5 rounded-3xl bg-white border border-paint-border shadow-2xs space-y-3 cursor-pointer hover:border-paint-terracotta/40 transition-all"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-paint-muted">Subscribers</span>
-                  <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                    <Users className="w-4 h-4" />
+                  <span className="text-xs font-bold text-paint-muted">Inquiries</span>
+                  <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <Inbox className="w-4 h-4" />
                   </div>
                 </div>
                 <div className="flex items-baseline justify-between">
                   <span className="font-display font-black text-3xl text-paint-charcoal">
-                    {stats.subscribersTotal}
+                    {stats.inquiriesTotal}
                   </span>
-                  <span className="text-xs text-emerald-700 font-semibold">Active</span>
+                  {stats.inquiriesNew > 0 && (
+                    <span className="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">
+                      {stats.inquiriesNew} New
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -250,13 +262,13 @@ export default function AdminDashboard({ onExit }) {
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-paint-muted">Shop Status</span>
-                  <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                     <Clock className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="flex items-baseline justify-between">
-                  <span className="font-bold text-sm text-emerald-600">Open Mon–Sat</span>
-                  <span className="text-[11px] text-paint-muted">7:30 AM–9:00 PM</span>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-bold text-sm text-emerald-600 truncate">{settings.statusBadge}</span>
+                  <span className="text-[11px] text-paint-muted truncate">{settings.workingHoursShort}</span>
                 </div>
               </div>
             </div>
@@ -266,40 +278,48 @@ export default function AdminDashboard({ onExit }) {
               <h3 className="font-display font-bold text-lg text-paint-charcoal">
                 Quick Administrative Actions
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <button
-                  onClick={() => setActiveTab('inquiries')}
+                  onClick={() => setActiveTab('gallery')}
                   className="p-4 rounded-2xl bg-paint-surfaceAlt hover:bg-stone-100 border border-paint-border text-left transition-colors"
                 >
-                  <span className="font-bold text-xs text-paint-charcoal block">Review Inquiries</span>
-                  <span className="text-[11px] text-paint-muted">Check recent customer messages</span>
+                  <span className="font-bold text-xs text-paint-charcoal block">Add / Delete Photos</span>
+                  <span className="text-[11px] text-paint-muted">Upload shop &amp; project photos</span>
                 </button>
                 <button
                   onClick={() => setActiveTab('reviews')}
                   className="p-4 rounded-2xl bg-paint-surfaceAlt hover:bg-stone-100 border border-paint-border text-left transition-colors"
                 >
-                  <span className="font-bold text-xs text-paint-charcoal block">Moderate Reviews</span>
-                  <span className="text-[11px] text-paint-muted">Approve or reject community feedback</span>
+                  <span className="font-bold text-xs text-paint-charcoal block">Manage Reviews</span>
+                  <span className="text-[11px] text-paint-muted">Approve, reject, add or delete</span>
                 </button>
                 <button
                   onClick={() => setActiveTab('settings')}
                   className="p-4 rounded-2xl bg-paint-surfaceAlt hover:bg-stone-100 border border-paint-border text-left transition-colors"
                 >
-                  <span className="font-bold text-xs text-paint-charcoal block">Update Contact Details</span>
-                  <span className="text-[11px] text-paint-muted">Change phone numbers or opening hours</span>
+                  <span className="font-bold text-xs text-paint-charcoal block">Contacts &amp; Live Map</span>
+                  <span className="text-[11px] text-paint-muted">Change phone, hours &amp; Google Map</span>
+                </button>
+                <button
+                  onClick={() => setActiveTab('content')}
+                  className="p-4 rounded-2xl bg-paint-surfaceAlt hover:bg-stone-100 border border-paint-border text-left transition-colors"
+                >
+                  <span className="font-bold text-xs text-paint-charcoal block">Edit Website Text</span>
+                  <span className="text-[11px] text-paint-muted">Headlines, story, banner &amp; footer</span>
                 </button>
               </div>
             </div>
           </div>
         )}
 
-        {activeTab === 'inquiries' && <InquiriesTab />}
-        {activeTab === 'reviews' && <ReviewsTab />}
-        {activeTab === 'subscribers' && <SubscribersTab />}
-        {activeTab === 'services' && <ServicesTab />}
+        {activeTab === 'gallery' && <GalleryTab onDataChange={loadStats} />}
+        {activeTab === 'reviews' && <ReviewsTab onDataChange={loadStats} />}
         {activeTab === 'settings' && <SettingsTab />}
+        {activeTab === 'content' && <SiteContentTab />}
+        {activeTab === 'services' && <ServicesTab />}
+        {activeTab === 'inquiries' && <InquiriesTab />}
+        {activeTab === 'subscribers' && <SubscribersTab />}
       </main>
     </div>
   );
 }
-

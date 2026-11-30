@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Star, Phone, MapPin, Store, MessageSquare, Clock } from 'lucide-react';
+import { Menu, X, Star, MapPin } from 'lucide-react';
 import DynamicLogoMark from './DynamicLogoMark';
+import { useSiteSettings } from '../hooks/useSiteSettings';
 
 export default function Navbar({ onOpenReviewModal }) {
+  const { settings } = useSiteSettings();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
@@ -70,10 +72,10 @@ export default function Navbar({ onOpenReviewModal }) {
             />
             <div className="flex flex-col">
               <span className="font-display font-extrabold text-lg sm:text-xl text-paint-charcoal tracking-tight flex items-center gap-1.5">
-                DA Traders
+                {settings.shopName}
               </span>
               <span className="text-[10px] uppercase tracking-wider font-semibold text-paint-muted">
-                Bringing life to every space
+                {settings.tagline}
               </span>
             </div>
           </a>
@@ -176,10 +178,10 @@ export default function Navbar({ onOpenReviewModal }) {
               <div className="flex items-center justify-between">
                 <div>
                   <span className="font-display font-extrabold text-xl text-white tracking-tight block">
-                    DA Traders
+                    {settings.shopName}
                   </span>
                   <span className="text-[11px] uppercase tracking-wider font-semibold text-white/70">
-                    Bringing life to every space
+                    {settings.tagline}
                   </span>
                 </div>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-bold border border-white/30">

@@ -1,22 +1,41 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Star, 
-  Check, 
-  X, 
-  Trash2, 
-  RefreshCw, 
-  Loader2, 
+import {
+  Star,
+  Check,
+  X,
+  Trash2,
+  RefreshCw,
+  Loader2,
   AlertCircle,
-  Clock,
-  CheckCircle2
+  CheckCircle2,
+  Plus,
 } from 'lucide-react';
-import { getAllReviewsForAdmin, updateReviewStatus, deleteReview } from '../../services/reviewService';
+import {
+  getAllReviewsForAdmin,
+  updateReviewStatus,
+  deleteReview,
+  addAdminReview,
+} from '../../services/reviewService';
 
-export default function ReviewsTab() {
+export default function ReviewsTab({ onDataChange }) {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all'); // 'all', 'pending', 'approved', 'rejected'
   const [actingId, setActingId] = useState(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [statusMsg, setStatusMsg] = useState(null);
+
+  // Add featured review form state
+  const [adding, setAdding] = useState(false);
+  const [savingNew, setSavingNew] = useState(false);
+  const [newForm, setNewForm] = useState({
+    name: '',
+    role: 'Homeowner',
+    rating: 5,
+    title: '',
+    serviceType: 'Experienced Painters',
+    comment: '',
+  });
 
   const fetchReviews = async () => {
     setLoading(true);
@@ -36,25 +55,63 @@ export default function ReviewsTab() {
 
   const handleStatus = async (id, status) => {
     setActingId(id);
+    setStatusMsg(null);
     try {
       await updateReviewStatus(id, status);
       setReviews((prev) =>
         prev.map((r) => (r.id === id ? { ...r, status } : r))
       );
+      setStatusMsg({
+        type: 'success',
+        text: status === 'approved' ? 'Review approved and now visible on website.' : 'Review marked as rejected.',
+      });
+      onDataChange?.();
     } catch (err) {
-      alert('Error updating review: ' + err.message);
+      setStatusMsg({ type: 'error', text: 'Error updating review: ' + err.message });
     } finally {
       setActingId(null);
     }
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this review permanently?')) return;
+    setActingId(id);
+    setStatusMsg(null);
     try {
       await deleteReview(id);
       setReviews((prev) => prev.filter((r) => r.id !== id));
+      setConfirmDeleteId(null);
+      setStatusMsg({ type: 'success', text: 'Review deleted permanently.' });
+      onDataChange?.();
     } catch (err) {
-      alert('Error deleting review: ' + err.message);
+      setStatusMsg({ type: 'error', text: 'Error deleting review: ' + err.message });
+    } finally {
+      setActingId(null);
+    }
+  };
+
+  const handleCreateReview = async (e) => {
+    e.preventDefault();
+    setSavingNew(true);
+    setStatusMsg(null);
+    try {
+      const created = await addAdminReview(newForm);
+      setReviews((prev) => [created, ...prev]);
+      setNewForm({
+        name: '',
+        role: 'Homeowner',
+        rating: 5,
+        title: '',
+        serviceType: 'Experienced Painters',
+        comment: '',
+      });
+      setAdding(false);
+      setStatusMsg({ type: 'success', text: 'Review published directly to the website!' });
+      onDataChange?.();
+    } catch (err) {
+      const firstErr = err.validationErrors ? Object.values(err.validationErrors)[0] : err.message;
+      setStatusMsg({ type: 'error', text: firstErr || 'Could not add review.' });
+    } finally {
+      setSavingNew(false);
     }
   };
 
@@ -78,25 +135,169 @@ export default function ReviewsTab() {
               </span>
             )}
           </h2>
-          <p className="text-xs text-paint-muted">
-            Newly submitted customer reviews remain pending until approved here. Only approved reviews appear on the website.
+          <p className="text-xs text-paint-muted mt-0.5">
+            Approve pending visitor reviews, reject spam, delete reviews, or publish a customer testimonial directly.
           </p>
         </div>
 
-        <button
-          onClick={fetchReviews}
-          className="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-white border border-paint-border text-xs font-bold text-paint-charcoal hover:bg-paint-surfaceAlt flex items-center gap-1.5 transition-colors"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          <span>Refresh</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setAdding(!adding)}
+            className="px-4 py-2 rounded-xl bg-paint-terracotta hover:bg-[#5E0E00] text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-2xs"
+          >
+            {adding ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+            <span>{adding ? 'Close Form' : 'Add Review'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={fetchReviews}
+            className="px-3.5 py-2 rounded-xl bg-white border border-paint-border text-xs font-bold text-paint-charcoal hover:bg-paint-surfaceAlt flex items-center gap-1.5 transition-colors"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <span>Refresh</span>
+          </button>
+        </div>
       </div>
 
+      {/* Feedback Banner */}
+      {statusMsg && (
+        <div
+          className={`p-3.5 rounded-2xl border text-xs font-bold flex items-center gap-2 ${
+            statusMsg.type === 'success'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              : 'bg-red-50 border-red-200 text-red-700'
+          }`}
+        >
+          {statusMsg.type === 'success' ? (
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+          )}
+          <span>{statusMsg.text}</span>
+        </div>
+      )}
+
+      {/* Add Approved Review Panel */}
+      {adding && (
+        <form
+          onSubmit={handleCreateReview}
+          className="p-6 rounded-3xl bg-white border-2 border-paint-terracotta/30 shadow-card space-y-4"
+        >
+          <div className="flex items-center justify-between pb-3 border-b border-paint-border">
+            <h3 className="font-display font-bold text-base text-paint-charcoal">
+              Publish Customer Review
+            </h3>
+            <button
+              type="button"
+              onClick={() => setAdding(false)}
+              className="text-xs font-bold text-paint-muted hover:text-paint-charcoal"
+            >
+              Cancel
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-paint-charcoal block">Customer Name *</label>
+              <input
+                type="text"
+                required
+                value={newForm.name}
+                onChange={(e) => setNewForm({ ...newForm, name: e.target.value })}
+                placeholder="e.g. Anand Varma"
+                className="w-full px-3 py-2 rounded-xl bg-paint-surfaceAlt text-xs border border-paint-border focus:outline-none focus:border-paint-terracotta"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-paint-charcoal block">Role / Project</label>
+              <input
+                type="text"
+                value={newForm.role}
+                onChange={(e) => setNewForm({ ...newForm, role: e.target.value })}
+                placeholder="e.g. Homeowner, Myloor"
+                className="w-full px-3 py-2 rounded-xl bg-paint-surfaceAlt text-xs border border-paint-border focus:outline-none focus:border-paint-terracotta"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-paint-charcoal block">Star Rating</label>
+              <select
+                value={newForm.rating}
+                onChange={(e) => setNewForm({ ...newForm, rating: Number(e.target.value) })}
+                className="w-full px-3 py-2 rounded-xl bg-paint-surfaceAlt text-xs border border-paint-border focus:outline-none focus:border-paint-terracotta"
+              >
+                {[5, 4, 3, 2, 1].map((n) => (
+                  <option key={n} value={n}>
+                    {n} Star{n !== 1 ? 's' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-paint-charcoal block">Headline</label>
+              <input
+                type="text"
+                value={newForm.title}
+                onChange={(e) => setNewForm({ ...newForm, title: e.target.value })}
+                placeholder="e.g. Great finish and reliable painters"
+                className="w-full px-3 py-2 rounded-xl bg-paint-surfaceAlt text-xs border border-paint-border focus:outline-none focus:border-paint-terracotta"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-paint-charcoal block">Service</label>
+              <select
+                value={newForm.serviceType}
+                onChange={(e) => setNewForm({ ...newForm, serviceType: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl bg-paint-surfaceAlt text-xs border border-paint-border focus:outline-none focus:border-paint-terracotta"
+              >
+                <option value="Experienced Painters">Experienced Painters</option>
+                <option value="Equipment Rental">Equipment Rental</option>
+                <option value="Wall Painting Artists">Wall Painting Artists</option>
+                <option value="3D Wall Art">3D Wall Art</option>
+                <option value="Delivery Service">Delivery Service</option>
+                <option value="Shop Visit & Products">Shop Visit &amp; Products</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-xs font-bold text-paint-charcoal block">Review Comment * (min 10 chars)</label>
+            <textarea
+              rows={3}
+              required
+              value={newForm.comment}
+              onChange={(e) => setNewForm({ ...newForm, comment: e.target.value })}
+              placeholder="Write the verified customer feedback..."
+              className="w-full px-3 py-2 rounded-xl bg-paint-surfaceAlt text-xs border border-paint-border focus:outline-none focus:border-paint-terracotta resize-none"
+            />
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={savingNew}
+              className="px-5 py-2.5 rounded-xl bg-paint-terracotta hover:bg-[#5E0E00] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-60"
+            >
+              {savingNew ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+              <span>Publish Review</span>
+            </button>
+          </div>
+        </form>
+      )}
+
       {/* Filter Tabs */}
-      <div className="inline-flex rounded-xl bg-paint-surfaceAlt p-1 border border-paint-border">
+      <div className="inline-flex rounded-xl bg-paint-surfaceAlt p-1 border border-paint-border flex-wrap">
         {['all', 'pending', 'approved', 'rejected'].map((tab) => (
           <button
             key={tab}
+            type="button"
             onClick={() => setFilter(tab)}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold capitalize transition-all ${
               filter === tab
@@ -178,37 +379,65 @@ export default function ReviewsTab() {
 
               {/* Moderation Controls */}
               <div className="pt-3 border-t border-paint-border flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  {r.status !== 'approved' && (
-                    <button
-                      disabled={actingId === r.id}
-                      onClick={() => handleStatus(r.id, 'approved')}
-                      className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1 transition-colors disabled:opacity-60"
-                    >
-                      <Check className="w-3.5 h-3.5" />
-                      <span>Approve</span>
-                    </button>
-                  )}
+                {confirmDeleteId === r.id ? (
+                  <div className="flex items-center justify-between w-full gap-2">
+                    <span className="text-[11px] font-bold text-red-700">Delete permanently?</span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={actingId === r.id}
+                        onClick={() => handleDelete(r.id)}
+                        className="px-2.5 py-1 rounded-lg bg-red-600 text-white text-[11px] font-bold hover:bg-red-700"
+                      >
+                        Yes, Delete
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="px-2.5 py-1 rounded-lg bg-paint-surfaceAlt border border-paint-border text-[11px] font-bold"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-center gap-2">
+                      {r.status !== 'approved' && (
+                        <button
+                          type="button"
+                          disabled={actingId === r.id}
+                          onClick={() => handleStatus(r.id, 'approved')}
+                          className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1 transition-colors disabled:opacity-60"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Approve</span>
+                        </button>
+                      )}
 
-                  {r.status !== 'rejected' && (
-                    <button
-                      disabled={actingId === r.id}
-                      onClick={() => handleStatus(r.id, 'rejected')}
-                      className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold inline-flex items-center gap-1 transition-colors disabled:opacity-60"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                      <span>Reject</span>
-                    </button>
-                  )}
-                </div>
+                      {r.status !== 'rejected' && (
+                        <button
+                          type="button"
+                          disabled={actingId === r.id}
+                          onClick={() => handleStatus(r.id, 'rejected')}
+                          className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold inline-flex items-center gap-1 transition-colors disabled:opacity-60"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                          <span>Reject</span>
+                        </button>
+                      )}
+                    </div>
 
-                <button
-                  onClick={() => handleDelete(r.id)}
-                  className="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 transition-colors"
-                  title="Delete review"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(r.id)}
+                      className="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 transition-colors"
+                      title="Delete review"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           ))}
@@ -217,4 +446,3 @@ export default function ReviewsTab() {
     </div>
   );
 }
-
