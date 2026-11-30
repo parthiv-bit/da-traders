@@ -1,32 +1,60 @@
 import React, { useState } from 'react';
-import { Lock, Mail, AlertCircle, Loader2, ArrowLeft, ShieldCheck } from 'lucide-react';
+import { Lock, Mail, AlertCircle, Loader2, ArrowLeft, ShieldCheck, ExternalLink, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
-import { isFirebaseConfigured } from '../firebase/firebase';
+import { isFirebaseConfigured, firebaseConfig } from '../firebase/firebase';
 
 export default function AdminLogin({ onExit, onLoginSuccess }) {
-  const { login, loading: authLoading } = useAuth();
+  const { login, requestPasswordReset, loading: authLoading } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [error, setError] = useState(null);
+  const [errorConsoleUrl, setErrorConsoleUrl] = useState(null);
+  const [resetMessage, setResetMessage] = useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!email.trim() || !password) {
       setError('Please enter both email and password.');
+      setErrorConsoleUrl(null);
       return;
     }
 
     setSubmitting(true);
     setError(null);
+    setErrorConsoleUrl(null);
+    setResetMessage(null);
 
     try {
       await login(email.trim(), password);
       onLoginSuccess?.();
     } catch (err) {
       setError(err.message || 'Login failed. Please verify your credentials.');
+      setErrorConsoleUrl(err.consoleUrl || null);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    if (!email.trim()) {
+      setError('Enter your staff email address first to receive a password reset link.');
+      setErrorConsoleUrl(null);
+      return;
+    }
+    setResetting(true);
+    setError(null);
+    setErrorConsoleUrl(null);
+    setResetMessage(null);
+    try {
+      await requestPasswordReset(email.trim());
+      setResetMessage(`Password reset link sent to ${email.trim()}. Check your inbox.`);
+    } catch (err) {
+      setError(err.message || 'Unable to send reset email.');
+      setErrorConsoleUrl(err.consoleUrl || null);
+    } finally {
+      setResetting(false);
     }
   };
 
@@ -75,10 +103,30 @@ export default function AdminLogin({ onExit, onLoginSuccess }) {
           </div>
         )}
 
+        {resetMessage && (
+          <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-start gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+            <span>{resetMessage}</span>
+          </div>
+        )}
+
         {error && (
-          <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-            <span>{error}</span>
+          <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs space-y-2">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+              <span className="leading-relaxed">{error}</span>
+            </div>
+            {errorConsoleUrl && (
+              <a
+                href={errorConsoleUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-bold text-red-800 underline hover:text-red-950 pl-6"
+              >
+                <span>Open Firebase Authentication Setup ({firebaseConfig?.projectId})</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            )}
           </div>
         )}
 
@@ -101,9 +149,21 @@ export default function AdminLogin({ onExit, onLoginSuccess }) {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-paint-charcoal block">
-              Password
-            </label>
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold text-paint-charcoal block">
+                Password
+              </label>
+              {isFirebaseConfigured && (
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  disabled={resetting}
+                  className="text-[11px] font-bold text-paint-terracotta hover:underline disabled:opacity-60"
+                >
+                  {resetting ? 'Sending...' : 'Forgot password?'}
+                </button>
+              )}
+            </div>
             <div className="relative">
               <Lock className="w-4 h-4 text-paint-muted absolute left-3.5 top-3.5" />
               <input
@@ -142,4 +202,3 @@ export default function AdminLogin({ onExit, onLoginSuccess }) {
     </div>
   );
 }
-
