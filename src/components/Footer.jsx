@@ -281,6 +281,11 @@ export default function Footer({ onShowToast, onNavigateToAdmin }) {
                 </a>
               </li>
               <li>
+                <a href="#gallery" onClick={(e) => scrollTo(e, 'gallery')} className="hover:text-paint-terracotta transition-colors duration-200">
+                  Project Gallery
+                </a>
+              </li>
+              <li>
                 <a href="#reviews" onClick={(e) => scrollTo(e, 'reviews')} className="hover:text-paint-terracotta transition-colors duration-200">
                   Customer Reviews
                 </a>

@@ -5,6 +5,7 @@ import HeroSection from './sections/HeroSection';
 import AboutUsSection from './sections/AboutUsSection';
 import ServicesSection from './sections/ServicesSection';
 import ShopDetailsSection from './sections/ShopDetailsSection';
+import GallerySection from './sections/GallerySection';
 import ReviewsSection from './sections/ReviewsSection';
 import ContactSection from './sections/ContactSection';
 import Footer from './components/Footer';
@@ -153,21 +154,24 @@ export default function App() {
           {/* 5. Details About The Shop: Facilities, Amenities & Opening Hours */}
           <ShopDetailsSection />
 
-          {/* 6. Customer Reviews & Submission */}
+          {/* 6. Project & Shop Photo Gallery (Horizontally Scrollable) */}
+          <GallerySection />
+
+          {/* 7. Customer Reviews & Submission */}
           <ReviewsSection
             isReviewModalOpen={reviewModalOpen}
             onCloseReviewModal={() => setReviewModalOpen(false)}
             onShowToast={showToast}
           />
 
-          {/* 7. Contact Us: Address, Opening Hours, Directions & Message Form */}
+          {/* 8. Contact Us: Address, Opening Hours, Directions & Message Form */}
           <ContactSection
             preselectedService={selectedService}
             onShowToast={showToast}
           />
         </main>
 
-        {/* 8. Footer */}
+        {/* 9. Footer */}
         <Footer onShowToast={showToast} onNavigateToAdmin={navigateToAdmin} />
 
         {/* Quick Instant Contact Widget */}

@@ -12,7 +12,7 @@ export default function Navbar({ onOpenReviewModal }) {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
 
-      const sections = ['hero', 'about', 'services', 'shop', 'reviews', 'contact'];
+      const sections = ['hero', 'about', 'services', 'shop', 'gallery', 'reviews', 'contact'];
       const scrollPos = window.scrollY + 220;
 
       for (let i = sections.length - 1; i >= 0; i--) {
@@ -32,6 +32,7 @@ export default function Navbar({ onOpenReviewModal }) {
     { label: 'About Us', href: '#about', id: 'about' },
     { label: 'Services', href: '#services', id: 'services' },
     { label: 'The Shop', href: '#shop', id: 'shop' },
+    { label: 'Gallery', href: '#gallery', id: 'gallery' },
     { label: 'Reviews', href: '#reviews', id: 'reviews' },
     { label: 'Contact & Hours', href: '#contact', id: 'contact' },
   ];
@@ -78,7 +79,7 @@ export default function Navbar({ onOpenReviewModal }) {
           </a>
 
           {/* Desktop Nav Links — frosted glass pill container */}
-          <nav className="hidden md:flex items-center gap-1 bg-white/70 backdrop-blur-sm p-1.5 rounded-full border border-paint-border shadow-2xs">
+          <nav className="hidden lg:flex items-center gap-1 bg-white/70 backdrop-blur-sm p-1.5 rounded-full border border-paint-border shadow-2xs">
             {navLinks.map((link) => {
               const isActive = activeSection === link.id;
               return (
@@ -86,7 +87,7 @@ export default function Navbar({ onOpenReviewModal }) {
                   key={link.id}
                   href={link.href}
                   onClick={(e) => handleLinkClick(e, link.href)}
-                  className={`relative px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all ${
+                  className={`relative px-3 xl:px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide whitespace-nowrap transition-all ${
                     isActive
                       ? 'text-white font-bold'
                       : 'text-paint-muted hover:text-paint-charcoal hover:bg-white/60'
@@ -134,7 +135,7 @@ export default function Navbar({ onOpenReviewModal }) {
           </div>
 
           {/* Mobile Menu Hamburger */}
-          <div className="flex items-center gap-2 md:hidden">
+          <div className="flex items-center gap-2 lg:hidden">
             <a
               href="#reviews"
               onClick={(e) => handleLinkClick(e, '#reviews')}
@@ -163,7 +164,7 @@ export default function Navbar({ onOpenReviewModal }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
-            className="fixed inset-x-0 top-0 z-30 bg-white/95 backdrop-blur-xl border-b border-paint-border shadow-floating md:hidden"
+            className="fixed inset-x-0 top-0 z-30 bg-white/95 backdrop-blur-xl border-b border-paint-border shadow-floating lg:hidden"
           >
             {/* Mobile Menu Header */}
             <div
