@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import DynamicLogoMark from './DynamicLogoMark';
 import './SplashScreen.css';
-
-const WORDMARK_LETTERS = ['D', 'Y', 'N', 'A', 'M', 'I', 'C'];
 
 export default function SplashScreen({ onComplete }) {
   const [isExiting, setIsExiting] = useState(false);
@@ -60,75 +59,20 @@ export default function SplashScreen({ onComplete }) {
       {/* 2. Main Brand Reveal Stage */}
       <div className="relative z-10 flex flex-col items-center justify-center px-4 max-w-lg w-full">
         
-        {/* Dynamic Logo Mark Reveal (clean, no shimmer sweeps) */}
+        {/* Dynamic Logo Mark + Wordmark — flush-aligned, SVG wordmark matches D mark width */}
         <motion.div
           initial={{ opacity: 0, scale: 0.88, y: -8 }}
-          animate={{
-            opacity: 1,
-            scale: 1,
-            y: 0,
-          }}
-          transition={{
-            duration: 1.0,
-            delay: 0.3,
-            ease: [0.16, 1, 0.3, 1],
-          }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 1.0, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
           className="splash-logo-container mb-4 sm:mb-6"
         >
-          <div className="relative w-36 h-36 sm:w-48 sm:h-48 md:w-56 md:h-56 flex items-center justify-center">
-            <img
-              src="/logo-mark.png"
-              alt="Dynamic Logo"
-              className="w-full h-full object-contain drop-shadow-[0_16px_36px_rgba(0,0,0,0.7)]"
-              loading="eager"
-              decoding="sync"
-            />
-          </div>
+          <DynamicLogoMark
+            className="w-36 sm:w-48 md:w-56"
+            markClassName="drop-shadow-[0_16px_36px_rgba(0,0,0,0.7)]"
+            wordmarkColor="#FFFFFF"
+            alt="Dynamic Logo"
+          />
         </motion.div>
-
-        {/* Dynamic Bauhaus 93 Uppercase Wordmark */}
-        <div className="overflow-hidden py-1 px-4 flex flex-col items-center">
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={{
-              hidden: {},
-              visible: {
-                transition: {
-                  staggerChildren: 0.07,
-                  delayChildren: 0.95,
-                },
-              },
-            }}
-            className="splash-wordmark-bauhaus text-4xl sm:text-5xl md:text-6xl select-none"
-          >
-            {WORDMARK_LETTERS.map((letter, index) => (
-              <span key={index} className="inline-block overflow-hidden py-1 px-0.5 sm:px-1">
-                <motion.span
-                  variants={{
-                    hidden: {
-                      y: '115%',
-                      opacity: 0,
-                      scale: 0.9,
-                    },
-                    visible: {
-                      y: '0%',
-                      opacity: 1,
-                      scale: 1,
-                      transition: {
-                        duration: 0.6,
-                        ease: [0.16, 1, 0.3, 1],
-                      },
-                    },
-                  }}
-                  className="inline-block"
-                >
-                  {letter}
-                </motion.span>
-              </span>
-            ))}
-          </motion.div>
-        </div>
 
         {/* Tagline: Bringing Life to Every Space */}
         <motion.p
