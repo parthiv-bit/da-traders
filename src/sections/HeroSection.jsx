@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, Clock, Star, Sparkles, Paintbrush, ArrowRight, ShieldCheck, Heart, MessageSquare, ChevronDown, Check } from 'lucide-react';
+import DynamicLogoMark from '../components/DynamicLogoMark';
 
 const SIGNATURE_SHADES = [
   { name: 'Venetian Crimson', hex: '#821400', code: 'DT-01' },
@@ -248,10 +249,7 @@ export default function HeroSection({ onOpenReviewModal }) {
               {/* Studio Header Card */}
               <div className="flex items-center justify-between pb-4 border-b border-paint-border">
                 <div className="flex items-center gap-3">
-                  <div className="flex flex-col items-center shrink-0">
-                    <img src="/logo-mark.png" alt="DA Traders" className="w-9 h-9 object-contain drop-shadow-sm" />
-                    <span className="font-bauhaus text-[8px] sm:text-[9px] tracking-wider text-paint-charcoal uppercase -mt-0.5">DYNAMIC</span>
-                  </div>
+                  <DynamicLogoMark className="w-9" alt="DA Traders" />
                   <div>
                     <h3 className="font-display font-extrabold text-base text-paint-charcoal">
                       DA Traders

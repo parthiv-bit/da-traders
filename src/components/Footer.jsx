@@ -16,6 +16,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { subscribeNewsletter, validateSubscriber } from '../services/newsletterService';
+import DynamicLogoMark from './DynamicLogoMark';
 
 export default function Footer({ onShowToast, onNavigateToAdmin }) {
   const [email, setEmail] = useState('');
@@ -162,15 +163,15 @@ export default function Footer({ onShowToast, onNavigateToAdmin }) {
             className="md:col-span-2 space-y-4"
           >
             <div className="flex items-center gap-3">
-              <div className="flex flex-col items-center shrink-0 relative">
+              <div className="shrink-0 relative">
                 {/* Subtle glow behind logo */}
                 <div className="absolute inset-0 rounded-full bg-paint-terracotta/20 blur-xl scale-150 pointer-events-none" />
-                <img
-                  src="/logo-mark.png"
+                <DynamicLogoMark
+                  className="relative w-10"
+                  markClassName="drop-shadow"
+                  wordmarkColor="#E7E5E4"
                   alt="DA Traders Logo"
-                  className="relative w-10 h-10 object-contain drop-shadow"
                 />
-                <span className="font-bauhaus text-[9px] sm:text-[10px] tracking-wider text-stone-300 uppercase -mt-0.5">DYNAMIC</span>
               </div>
               <div className="flex flex-col">
                 <span className="font-display font-extrabold text-2xl tracking-tight text-white">

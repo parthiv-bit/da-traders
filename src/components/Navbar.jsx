@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Star, Phone, MapPin, Store, MessageSquare, Clock } from 'lucide-react';
+import DynamicLogoMark from './DynamicLogoMark';
 
 export default function Navbar({ onOpenReviewModal }) {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -62,14 +63,10 @@ export default function Navbar({ onOpenReviewModal }) {
             className="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-terracotta rounded-lg"
             aria-label="DA Traders Home"
           >
-            <div className="flex flex-col items-center transition-transform duration-300 group-hover:scale-110 shrink-0">
-              <img
-                src="/logo-mark.png"
-                alt="DA Traders Logo"
-                className="w-9 h-9 sm:w-10 sm:h-10 object-contain drop-shadow-sm"
-              />
-              <span className="font-bauhaus text-[9px] sm:text-[10px] tracking-wider text-paint-charcoal uppercase -mt-0.5">DYNAMIC</span>
-            </div>
+            <DynamicLogoMark
+              className="w-9 sm:w-10 transition-transform duration-300 group-hover:scale-110"
+              alt="DA Traders Logo"
+            />
             <div className="flex flex-col">
               <span className="font-display font-extrabold text-lg sm:text-xl text-paint-charcoal tracking-tight flex items-center gap-1.5">
                 DA Traders
