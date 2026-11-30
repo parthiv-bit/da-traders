@@ -6,7 +6,6 @@ import { getApprovedReviews, submitReview, validateReview } from '../services/re
 export default function ReviewsSection({ isReviewModalOpen, onCloseReviewModal, onShowToast }) {
   const [reviews, setReviews] = useState([]);
   const [loadingReviews, setLoadingReviews] = useState(true);
-  const [filterRating, setFilterRating] = useState('all'); // 'all', '5', '4'
   const [formOpen, setFormOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
@@ -105,14 +104,6 @@ export default function ReviewsSection({ isReviewModalOpen, onCloseReviewModal, 
       setSubmitting(false);
     }
   };
-
-  // Filtered reviews
-  const displayedReviews = reviews.filter((r) => {
-    if (filterRating === 'all') return true;
-    if (filterRating === '5') return r.rating === 5;
-    if (filterRating === '4') return r.rating >= 4;
-    return true;
-  });
 
   const averageRating = reviews.length > 0
     ? (reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1)
@@ -378,63 +369,20 @@ export default function ReviewsSection({ isReviewModalOpen, onCloseReviewModal, 
           )}
         </AnimatePresence>
 
-        {/* Filter Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-paint-charcoal">Filter by rating:</span>
-            <div className="inline-flex rounded-2xl bg-white p-1 border border-paint-border shadow-2xs">
-              <button
-                onClick={() => setFilterRating('all')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                  filterRating === 'all'
-                    ? 'bg-paint-terracotta text-white shadow-xs'
-                    : 'text-paint-muted hover:text-paint-charcoal'
-                }`}
-              >
-                All ({reviews.length})
-              </button>
-              <button
-                onClick={() => setFilterRating('5')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                  filterRating === '5'
-                    ? 'bg-paint-terracotta text-white shadow-xs'
-                    : 'text-paint-muted hover:text-paint-charcoal'
-                }`}
-              >
-                5 Stars Only
-              </button>
-              <button
-                onClick={() => setFilterRating('4')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                  filterRating === '4'
-                    ? 'bg-paint-terracotta text-white shadow-xs'
-                    : 'text-paint-muted hover:text-paint-charcoal'
-                }`}
-              >
-                4+ Stars
-              </button>
-            </div>
-          </div>
-
-          <span className="text-xs font-medium text-paint-muted">
-            Showing {displayedReviews.length} approved review{displayedReviews.length !== 1 ? 's' : ''}
-          </span>
-        </div>
-
         {/* Reviews Cards Masonry Grid */}
         {loadingReviews ? (
           <div className="py-16 text-center text-xs text-paint-muted flex items-center justify-center gap-2">
             <Loader2 className="w-5 h-5 animate-spin text-paint-terracotta" />
             <span className="font-medium">Loading customer reviews...</span>
           </div>
-        ) : displayedReviews.length === 0 ? (
+        ) : reviews.length === 0 ? (
           <div className="p-12 text-center rounded-4xl bg-white border border-paint-border text-xs text-paint-muted space-y-2 shadow-2xs">
-            <p className="font-bold text-paint-charcoal text-sm">No reviews match the selected filter.</p>
+            <p className="font-bold text-paint-charcoal text-sm">No reviews yet.</p>
             <p>Be the first to leave a review for DA Traders!</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {displayedReviews.map((rev, index) => (
+            {reviews.map((rev, index) => (
               <motion.div
                 key={rev.id}
                 initial={{ opacity: 0, y: 20 }}
