@@ -255,9 +255,6 @@ export default function HeroSection() {
                 </span>
               </div>
 
-              {/* Interactive Color Explorer */}
-              <ColorPickerCard />
-
               {/* Atelier Highlights / Experience — staggered entrance */}
               <div className="space-y-3.5 text-xs">
 
@@ -319,6 +316,9 @@ export default function HeroSection() {
                 </motion.div>
 
               </div>
+
+              {/* Interactive Color Explorer */}
+              <ColorPickerCard />
 
               {/* Bottom Callout */}
               <div className="pt-2 flex items-center justify-between text-xs border-t border-paint-border">
