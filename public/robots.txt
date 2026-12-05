@@ -1,6 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /admin/
 
-Sitemap: https://datraders.com/sitemap.xml
-
+Sitemap: https://da-traders.web.app/sitemap.xml

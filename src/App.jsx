@@ -57,6 +57,21 @@ function AppContent() {
     } catch {}
   };
 
+  // Sync SEO meta robots & document title for public vs private admin routes
+  useEffect(() => {
+    const robotsMeta = document.querySelector('meta[name="robots"]');
+    if (isAdminRoute) {
+      document.title = `Staff Portal | ${settings.shopName}`;
+      robotsMeta?.setAttribute('content', 'noindex, nofollow');
+    } else {
+      document.title = `${settings.shopName} | Quality Paints, Painters & Wall Art in Mannamkonum`;
+      robotsMeta?.setAttribute(
+        'content',
+        'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+      );
+    }
+  }, [isAdminRoute, settings.shopName]);
+
   // Sync route with browser history
   useEffect(() => {
     const handleLocationChange = () => {
